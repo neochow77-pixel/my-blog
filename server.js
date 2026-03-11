@@ -5,7 +5,7 @@ const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // 中间件
 app.use(bodyParser.json());
@@ -196,6 +196,11 @@ app.post('/api/guestbook/:id/reply', (req, res) => {
     writeData(GUESTBOOK_FILE, messages);
     
     res.json(reply);
+});
+
+// 所有其他路由返回index.html（支持前端路由）
+app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // 启动服务器
