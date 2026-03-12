@@ -98,6 +98,46 @@ app.post('/api/posts', (req, res) => {
     res.json(newPost);
 });
 
+// 删除文章
+app.delete('/api/posts/:id', (req, res) => {
+    const posts = readData(POSTS_FILE);
+    const updatedPosts = posts.filter(p => p.id !== req.params.id);
+    
+    if (updatedPosts.length === posts.length) {
+        return res.status(404).json({ error: '文章不存在' });
+    }
+    
+    writeData(POSTS_FILE, updatedPosts);
+    res.json({ message: '文章已删除' });
+});
+
+// 更新文章
+app.put('/api/posts/:id', (req, res) => {
+    const { title, content, summary, tags } = req.body;
+    
+    if (!title || !content) {
+        return res.status(400).json({ error: '标题和内容不能为空' });
+    }
+    
+    const posts = readData(POSTS_FILE);
+    const postIndex = posts.findIndex(p => p.id === req.params.id);
+    
+    if (postIndex === -1) {
+        return res.status(404).json({ error: '文章不存在' });
+    }
+    
+    posts[postIndex] = {
+        ...posts[postIndex],
+        title,
+        content,
+        summary: summary || content.substring(0, 100) + '...',
+        tags: tags || []
+    };
+    
+    writeData(POSTS_FILE, posts);
+    res.json(posts[postIndex]);
+});
+
 // ========== 评论API ==========
 
 // 获取文章评论
